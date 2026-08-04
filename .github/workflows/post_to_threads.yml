@@ -1,0 +1,46 @@
+# =============================================
+#   GitHub Actions Workflow — Auto Post to Threads
+#   Runs 4 times daily at IST times:
+#   7:00 AM | 1:00 PM | 7:00 PM | 11:00 PM
+# =============================================
+
+name: Post Quote to Threads
+
+on:
+  schedule:
+    - cron: '30 1 * * *'   # 7:00 AM IST  (1:30 AM UTC)
+    - cron: '30 7 * * *'   # 1:00 PM IST  (7:30 AM UTC)
+    - cron: '30 13 * * *'  # 7:00 PM IST  (1:30 PM UTC)
+    - cron: '30 17 * * *'  # 11:00 PM IST (5:30 PM UTC)
+
+  # This lets you manually trigger a post from GitHub's website anytime
+  workflow_dispatch:
+
+jobs:
+  post-to-threads:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Download your code from GitHub
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Install Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Step 3: Install required packages
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Step 4: Run the bot (secrets come from GitHub Secrets, not .env)
+      - name: Post quote to Threads
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: llama-3.3-70b-versatile
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          DRY_RUN: "False"
+        run: python main.py post

@@ -1,0 +1,22 @@
+# =============================================
+#   .gitignore — Files to NEVER upload to GitHub
+# =============================================
+
+# Your secret keys — NEVER upload this!
+.env
+
+# Python cache files (not needed)
+__pycache__/
+*.pyc
+*.pyo
+
+# Database file (local only)
+*.db
+
+# Virtual environment folder
+venv/
+env/
+
+# Windows system files
+Thumbs.db
+desktop.ini
