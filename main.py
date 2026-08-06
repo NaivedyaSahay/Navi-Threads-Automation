@@ -92,6 +92,7 @@ def run_post(category=None):
         print(f"   Post ID: {result['post_id']}")
     else:
         print(f"❌ Failed to post: {result['error']}")
+        sys.exit(1)  # Tell GitHub Actions this run FAILED
     print()
 
 
