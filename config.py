@@ -12,7 +12,8 @@ load_dotenv()
 
 # --- GROQ AI Settings ---
 GROQ_API_KEY   = os.getenv("GROQ_API_KEY")
-GROQ_MODEL     = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+# groq/compound is the current primary model (llama-3.3-70b-versatile is retired)
+GROQ_MODEL     = os.getenv("GROQ_MODEL", "groq/compound")
 
 # --- Threads Settings ---
 THREADS_USER_ID      = os.getenv("THREADS_USER_ID")

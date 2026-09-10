@@ -11,7 +11,6 @@ if sys.platform == "win32":
 #   python main.py post      → Generate a quote and POST it to Threads NOW
 #   python main.py schedule  → Start the bot (posts automatically every X hours)
 
-import sys
 import time
 import schedule as schedule_lib
 from datetime import datetime
