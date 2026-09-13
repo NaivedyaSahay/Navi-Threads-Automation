@@ -19,8 +19,9 @@ logger = logging.getLogger("groq_generator")
 # ── Model Priority List ───────────────────────────────────────────────────────
 GROQ_MODELS = [
     config.GROQ_MODEL,      # primary from .env (defaults to groq/compound)
-    "qwen/qwen3.6-27b",
+    "groq/compound-mini",
     "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
 ]
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 
@@ -147,14 +148,16 @@ def _try_groq(category: str) -> str | None:
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": prompt},
                 ],
-                max_tokens=200,
+                max_tokens=300,
                 temperature=0.9,
             )
             quote = response.choices[0].message.content.strip()
-            # Clean any thinking blocks
-            quote = re.sub(r"<think>.*?</think>", "", quote, flags=re.DOTALL).strip()
+            # Clean thinking blocks (complete or truncated)
+            quote = re.sub(r"<think>.*?(</think>|$)", "", quote, flags=re.DOTALL).strip()
+            if "Thinking Process:" in quote or "<think>" in quote:
+                quote = ""
             quote = quote.strip('"').strip("'").strip()
-            if quote and len(quote) > 20:
+            if quote and 20 < len(quote) < 400:
                 logger.info("Groq (%s) quote succeeded.", model_name)
                 return quote
         except Exception as exc:
@@ -176,7 +179,7 @@ def _try_gemini(category: str) -> str | None:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={gemini_key}"
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.9, "maxOutputTokens": 200},
+        "generationConfig": {"temperature": 0.9, "maxOutputTokens": 300},
     }).encode()
 
     try:
@@ -184,9 +187,11 @@ def _try_gemini(category: str) -> str | None:
         with urllib.request.urlopen(req, timeout=20) as resp:
             result = json.loads(resp.read())
             quote = result["candidates"][0]["content"]["parts"][0]["text"].strip()
-            quote = re.sub(r"<think>.*?</think>", "", quote, flags=re.DOTALL).strip()
+            quote = re.sub(r"<think>.*?(</think>|$)", "", quote, flags=re.DOTALL).strip()
+            if "Thinking Process:" in quote or "<think>" in quote:
+                quote = ""
             quote = quote.strip('"').strip("'").strip()
-            if quote and len(quote) > 20:
+            if quote and 20 < len(quote) < 400:
                 logger.info("Gemini fallback quote succeeded.")
                 return quote
     except Exception as exc:
@@ -225,6 +230,12 @@ def generate_quote(category: str = None) -> dict | None:
 
     hashtags = HASHTAGS.get(category, "#Motivation #Mindset #Navi")
     formatted_post = f"{quote}\n\n{hashtags}"
+
+    # Threads has a strict 500 character limit
+    if len(formatted_post) > 490:
+        max_q_len = 490 - len(hashtags) - 6
+        quote = quote[:max_q_len].rstrip() + "..."
+        formatted_post = f"{quote}\n\n{hashtags}"
 
     return {
         "category":       category,
