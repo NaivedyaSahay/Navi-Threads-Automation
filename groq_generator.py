@@ -18,10 +18,10 @@ logger = logging.getLogger("groq_generator")
 
 # ── Model Priority List ───────────────────────────────────────────────────────
 GROQ_MODELS = [
-    config.GROQ_MODEL,      # primary from .env (defaults to groq/compound)
-    "groq/compound-mini",
+    config.GROQ_MODEL,      # primary from .env / config (openai/gpt-oss-120b)
     "openai/gpt-oss-120b",
     "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
 ]
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 

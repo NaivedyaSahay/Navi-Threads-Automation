@@ -39,7 +39,7 @@ jobs:
       - name: Post quote to Threads
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GROQ_MODEL: groq/compound
+          GROQ_MODEL: openai/gpt-oss-120b
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           DRY_RUN: "False"

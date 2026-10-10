@@ -12,8 +12,8 @@ load_dotenv()
 
 # --- GROQ AI Settings ---
 GROQ_API_KEY   = os.getenv("GROQ_API_KEY")
-# groq/compound is the current primary model (llama-3.3-70b-versatile is retired)
-GROQ_MODEL     = os.getenv("GROQ_MODEL", "groq/compound")
+# openai/gpt-oss-120b is the primary active Groq text model
+GROQ_MODEL     = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 # --- Threads Settings ---
 THREADS_USER_ID      = os.getenv("THREADS_USER_ID")
